@@ -98,6 +98,11 @@
       }
     }
     .projectile { position:absolute; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .projectile .sprite-img { width:78%; height:78%; }
+    .projectile-bow { background:#e7c478; border-radius:999px; box-shadow:0 0 4px rgba(255,214,120,.8); }
+    .projectile-bow.horizontal { width:calc(var(--projectile-cell) * .68) !important; height:calc(var(--projectile-cell) * .12) !important; transform:translate(calc(var(--projectile-cell) * .16), calc(var(--projectile-cell) * .44)); }
+    .projectile-bow.vertical { width:calc(var(--projectile-cell) * .12) !important; height:calc(var(--projectile-cell) * .68) !important; transform:translate(calc(var(--projectile-cell) * .44), calc(var(--projectile-cell) * .16)); }
+    .projectile-lightning { width:calc(var(--projectile-cell) * .34) !important; height:calc(var(--projectile-cell) * .74) !important; transform:translate(calc(var(--projectile-cell) * .33), calc(var(--projectile-cell) * .13)); background:#d9f4ff; clip-path:polygon(58% 0,100% 0,61% 43%,91% 43%,16% 100%,38% 55%,0 55%); filter:drop-shadow(0 0 4px #76d7ff) drop-shadow(0 0 8px #408cff); }
     .damage-popup {
       position:absolute;
       pointer-events:none;
@@ -445,94 +450,54 @@
       dog:"🐕", wolf:"🐺", lion:"🦁", dragon:"🐉", ghost:"👻", zombie:"🧟", skull:"☠️", invader:"👾", spider:"🕷️", bat:"🦇", snake:"🐍", dino:"🦖", chick:"🐥", mimic:"🎁", rain:"🌧️", wizard:"🧙‍♂️", bossAsahiyama:"🌋",
       rice:"🍙", oden:"🍢", cake:"🍰", meat:"🥩", sushi:"🍣", feast:"🍖", potion:"🧪", pill:"💊", map:"👁", shield:"🛡️", axe:"🪓", diamond:"💎", dagger:"🗡️", bow:"🏹", wand:"🪄", fire:"🔥", star:"🌟", sun:"🌤️", poop:"💩", bean:"🫘", scroll:"📜", asahiyama:"🏔️"
     };
+    // Asset keys are stable game-facing IDs. Emoji remain only as text labels and alt text.
     const SPRITE_ASSETS = {
-      "🧔": "assets/noto-emoji/png/128/emoji_u1f9d4.png",
-      "🧱": "assets/noto-emoji/png/128/emoji_u1f9f1.png",
-      "🪜": "assets/noto-emoji/png/128/emoji_u1fa9c.png",
-      "🟣": "assets/noto-emoji/png/128/emoji_u1f7e3.png",
-      "✨": "assets/noto-emoji/png/128/emoji_u2728.png",
-      "🐕": "assets/noto-emoji/png/128/emoji_u1f415.png",
-      "🐺": "assets/noto-emoji/png/128/emoji_u1f43a.png",
-      "🦁": "assets/noto-emoji/png/128/emoji_u1f981.png",
-      "🐉": "assets/noto-emoji/png/128/emoji_u1f409.png",
-      "👻": "assets/noto-emoji/png/128/emoji_u1f47b.png",
-      "🧟": "assets/noto-emoji/png/128/emoji_u1f9df.png",
-      "☠️": "assets/noto-emoji/png/128/emoji_u2620_fe0f.png",
-      "👾": "assets/noto-emoji/png/128/emoji_u1f47e.png",
-      "🕷️": "assets/noto-emoji/png/128/emoji_u1f577_fe0f.png",
-      "🦇": "assets/noto-emoji/png/128/emoji_u1f987.png",
-      "🐍": "assets/noto-emoji/png/128/emoji_u1f40d.png",
-      "🦖": "assets/noto-emoji/png/128/emoji_u1f996.png",
-      "🐥": "assets/noto-emoji/png/128/emoji_u1f425.png",
-      "🎁": "assets/noto-emoji/png/128/emoji_u1f381.png",
-      "🌧️": "assets/noto-emoji/png/128/emoji_u1f327_fe0f.png",
-      "🧙‍♂️": "assets/noto-emoji/png/128/emoji_u1f9d9_200d_2642_fe0f.png",
-      "🌋": "assets/noto-emoji/png/128/emoji_u1f30b.png",
-      "🍙": "assets/noto-emoji/png/128/emoji_u1f359.png",
-      "🍢": "assets/noto-emoji/png/128/emoji_u1f362.png",
-      "🍰": "assets/noto-emoji/png/128/emoji_u1f370.png",
-      "🥩": "assets/noto-emoji/png/128/emoji_u1f969.png",
-      "🍣": "assets/noto-emoji/png/128/emoji_u1f363.png",
-      "🍖": "assets/noto-emoji/png/128/emoji_u1f356.png",
-      "🧪": "assets/noto-emoji/png/128/emoji_u1f9ea.png",
-      "💊": "assets/noto-emoji/png/128/emoji_u1f48a.png",
-      "👁": "assets/noto-emoji/png/128/emoji_u1f441.png",
-      "🛡️": "assets/noto-emoji/png/128/emoji_u1f6e1_fe0f.png",
-      "🪓": "assets/noto-emoji/png/128/emoji_u1fa93.png",
-      "💎": "assets/noto-emoji/png/128/emoji_u1f48e.png",
-      "🗡️": "assets/noto-emoji/png/128/emoji_u1f5e1_fe0f.png",
-      "🏹": "assets/noto-emoji/png/128/emoji_u1f3f9.png",
-      "🪄": "assets/noto-emoji/png/128/emoji_u1fa84.png",
-      "🔥": "assets/noto-emoji/png/128/emoji_u1f525.png",
-      "🌟": "assets/noto-emoji/png/128/emoji_u1f31f.png",
-      "🌤️": "assets/noto-emoji/png/128/emoji_u1f324_fe0f.png",
-      "💩": "assets/noto-emoji/png/128/emoji_u1f4a9.png",
-      "🫘": "assets/noto-emoji/png/128/emoji_u1fad8.png",
-      "📜": "assets/noto-emoji/png/128/emoji_u1f4dc.png",
-      "🏔️": "assets/noto-emoji/png/128/emoji_u1f3d4_fe0f.png"
+      player:"assets/noto-emoji/png/128/emoji_u1f9d4.png", wall:"assets/noto-emoji/png/128/emoji_u1f9f1.png", ladder:"assets/noto-emoji/png/128/emoji_u1fa9c.png", orb:"assets/noto-emoji/png/128/emoji_u1f7e3.png", starBeam:"assets/noto-emoji/png/128/emoji_u2728.png",
+      dog:"assets/noto-emoji/png/128/emoji_u1f415.png", wolf:"assets/noto-emoji/png/128/emoji_u1f43a.png", lion:"assets/noto-emoji/png/128/emoji_u1f981.png", dragon:"assets/noto-emoji/png/128/emoji_u1f409.png", ghost:"assets/noto-emoji/png/128/emoji_u1f47b.png", zombie:"assets/noto-emoji/png/128/emoji_u1f9df.png", skull:"assets/noto-emoji/png/128/emoji_u2620_fe0f.png", invader:"assets/noto-emoji/png/128/emoji_u1f47e.png", spider:"assets/noto-emoji/png/128/emoji_u1f577_fe0f.png", bat:"assets/noto-emoji/png/128/emoji_u1f987.png", snake:"assets/noto-emoji/png/128/emoji_u1f40d.png", dino:"assets/noto-emoji/png/128/emoji_u1f996.png", chick:"assets/noto-emoji/png/128/emoji_u1f425.png", mimic:"assets/noto-emoji/png/128/emoji_u1f381.png", rain:"assets/noto-emoji/png/128/emoji_u1f327_fe0f.png", wizard:"assets/noto-emoji/png/128/emoji_u1f9d9_200d_2642_fe0f.png", bossAsahiyama:"assets/noto-emoji/png/128/emoji_u1f30b.png",
+      rice:"assets/noto-emoji/png/128/emoji_u1f359.png", oden:"assets/noto-emoji/png/128/emoji_u1f362.png", cake:"assets/noto-emoji/png/128/emoji_u1f370.png", meat:"assets/noto-emoji/png/128/emoji_u1f969.png", sushi:"assets/noto-emoji/png/128/emoji_u1f363.png", feast:"assets/noto-emoji/png/128/emoji_u1f356.png", potion:"assets/noto-emoji/png/128/emoji_u1f9ea.png", pill:"assets/noto-emoji/png/128/emoji_u1f48a.png", map:"assets/noto-emoji/png/128/emoji_u1f441.png", shield:"assets/noto-emoji/png/128/emoji_u1f6e1_fe0f.png", axe:"assets/noto-emoji/png/128/emoji_u1fa93.png", diamond:"assets/noto-emoji/png/128/emoji_u1f48e.png", dagger:"assets/noto-emoji/png/128/emoji_u1f5e1_fe0f.png", bow:"assets/noto-emoji/png/128/emoji_u1f3f9.png", wand:"assets/noto-emoji/png/128/emoji_u1fa84.png", fire:"assets/noto-emoji/png/128/emoji_u1f525.png", star:"assets/noto-emoji/png/128/emoji_u1f31f.png", sun:"assets/noto-emoji/png/128/emoji_u1f324_fe0f.png", poop:"assets/noto-emoji/png/128/emoji_u1f4a9.png", bean:"assets/noto-emoji/png/128/emoji_u1fad8.png", scroll:"assets/noto-emoji/png/128/emoji_u1f4dc.png", asahiyama:"assets/noto-emoji/png/128/emoji_u1f3d4_fe0f.png"
     };
 
     const ENEMY_DEFS = [
-      {key:"dog",char:SPRITES.dog,tier:1,rarity:1,baseHp:6,baseAtk:2,baseDef:0,exp:1,score:10,dropRuleRef:"enemyCommon"},
-      {key:"bat",char:SPRITES.bat,tier:1,rarity:2,baseHp:8,baseAtk:3,baseDef:0,exp:2,score:20,dropRuleRef:"enemyCommon"},
-      {key:"wolf",char:SPRITES.wolf,tier:3,rarity:1,baseHp:10,baseAtk:4,baseDef:1,exp:3,score:35,dropRuleRef:"enemyCommon"},
-      {key:"spider",char:SPRITES.spider,tier:4,rarity:1,baseHp:7,baseAtk:4,baseDef:1,exp:3,score:30,dropRuleRef:"enemyCommon"},
-      {key:"ghost",char:SPRITES.ghost,tier:5,rarity:1,baseHp:12,baseAtk:4,baseDef:1,exp:6,score:70,dropRuleRef:"enemyCommon"},
-      {key:"zombie",char:SPRITES.zombie,tier:7,rarity:1,baseHp:16,baseAtk:3,baseDef:1,exp:5,score:45,dropRuleRef:"enemyCommon"},
-      {key:"skull",char:SPRITES.skull,tier:10,rarity:1,baseHp:15,baseAtk:5,baseDef:1,exp:7,score:80,dropRuleRef:"enemyCommon"},
-      {key:"rain",char:SPRITES.rain,tier:11,rarity:1,baseHp:15,baseAtk:1,baseDef:1,exp:5,score:55,dropRuleRef:"enemyCommon"},
-      {key:"lion",char:SPRITES.lion,tier:12,rarity:2,baseHp:12,baseAtk:6,baseDef:2,exp:5,score:60,dropRuleRef:"enemyCommon"},
-      {key:"snake",char:SPRITES.snake,tier:14,rarity:1,baseHp:13,baseAtk:6,baseDef:1,exp:5,score:50,dropRuleRef:"enemyCommon"},
-      {key:"dragon",char:SPRITES.dragon,tier:16,rarity:2,baseHp:20,baseAtk:8,baseDef:3,exp:10,score:120,dropRuleRef:"enemyCommon"},
-      {key:"chick",char:SPRITES.chick,tier:19,rarity:3,baseHp:100,baseAtk:0,baseDef:1,exp:50,score:0,dropRule:{mode:"none"}},
-      {key:"wizard",char:SPRITES.wizard,tier:20,rarity:1,baseHp:12,baseAtk:8,baseDef:1,exp:14,score:150,dropRuleRef:"enemyCommon"},
-      {key:"invader",char:SPRITES.invader,tier:23,rarity:3,baseHp:18,baseAtk:11,baseDef:3,exp:15,score:160,dropRuleRef:"enemyCommon"},
-      {key:"dino",char:SPRITES.dino,tier:26,rarity:1,baseHp:25,baseAtk:10,baseDef:3,exp:9,score:105,dropRuleRef:"enemyCommon"},
-      {key:"mimic",char:SPRITES.mimic,tier:5,rarity:5,baseHp:15,baseAtk:5,baseDef:2,exp:8,score:90,dropRule:{mode:"profile", ref:"mimicRare"},flags:["specialDrop"]},
-      {key:"bossAsahiyama",char:SPRITES.bossAsahiyama,tier:30,baseHp:250,baseAtk:12,baseDef:4,exp:100,score:1000,dropRule:{mode:"none"}}
+      {key:"dog",spriteId:"dog",tier:1,rarity:1,baseHp:6,baseAtk:2,baseDef:0,exp:1,score:10,dropRuleRef:"enemyCommon"},
+      {key:"bat",spriteId:"bat",tier:1,rarity:2,baseHp:8,baseAtk:3,baseDef:0,exp:2,score:20,dropRuleRef:"enemyCommon"},
+      {key:"wolf",spriteId:"wolf",tier:3,rarity:1,baseHp:10,baseAtk:4,baseDef:1,exp:3,score:35,dropRuleRef:"enemyCommon"},
+      {key:"spider",spriteId:"spider",tier:4,rarity:1,baseHp:7,baseAtk:4,baseDef:1,exp:3,score:30,dropRuleRef:"enemyCommon"},
+      {key:"ghost",spriteId:"ghost",tier:5,rarity:1,baseHp:12,baseAtk:4,baseDef:1,exp:6,score:70,dropRuleRef:"enemyCommon"},
+      {key:"zombie",spriteId:"zombie",tier:7,rarity:1,baseHp:16,baseAtk:3,baseDef:1,exp:5,score:45,dropRuleRef:"enemyCommon"},
+      {key:"skull",spriteId:"skull",tier:10,rarity:1,baseHp:15,baseAtk:5,baseDef:1,exp:7,score:80,dropRuleRef:"enemyCommon"},
+      {key:"rain",spriteId:"rain",tier:11,rarity:1,baseHp:15,baseAtk:1,baseDef:1,exp:5,score:55,dropRuleRef:"enemyCommon"},
+      {key:"lion",spriteId:"lion",tier:12,rarity:2,baseHp:12,baseAtk:6,baseDef:2,exp:5,score:60,dropRuleRef:"enemyCommon"},
+      {key:"snake",spriteId:"snake",tier:14,rarity:1,baseHp:13,baseAtk:6,baseDef:1,exp:5,score:50,dropRuleRef:"enemyCommon"},
+      {key:"dragon",spriteId:"dragon",tier:16,rarity:2,baseHp:20,baseAtk:8,baseDef:3,exp:10,score:120,dropRuleRef:"enemyCommon"},
+      {key:"chick",spriteId:"chick",tier:19,rarity:3,baseHp:100,baseAtk:0,baseDef:1,exp:50,score:0,dropRule:{mode:"none"}},
+      {key:"wizard",spriteId:"wizard",tier:20,rarity:1,baseHp:12,baseAtk:8,baseDef:1,exp:14,score:150,dropRuleRef:"enemyCommon"},
+      {key:"invader",spriteId:"invader",tier:23,rarity:3,baseHp:18,baseAtk:11,baseDef:3,exp:15,score:160,dropRuleRef:"enemyCommon"},
+      {key:"dino",spriteId:"dino",tier:26,rarity:1,baseHp:25,baseAtk:10,baseDef:3,exp:9,score:105,dropRuleRef:"enemyCommon"},
+      {key:"mimic",spriteId:"mimic",tier:5,rarity:5,baseHp:15,baseAtk:5,baseDef:2,exp:8,score:90,dropRule:{mode:"profile", ref:"mimicRare"},flags:["specialDrop"]},
+      {key:"bossAsahiyama",spriteId:"bossAsahiyama",tier:30,baseHp:250,baseAtk:12,baseDef:4,exp:100,score:1000,dropRule:{mode:"none"}}
     ];
 
     const ITEM_DEFS = [
-      {key:"rice",char:SPRITES.rice,tier:1,category:"food",rarity:1,effectKey:"rice",pickupMode:"inventory"},
-      {key:"oden",char:SPRITES.oden,tier:1,category:"food",rarity:1,effectKey:"oden",pickupMode:"inventory"},
-      {key:"cake",char:SPRITES.cake,tier:2,category:"food",rarity:1,effectKey:"cake",pickupMode:"inventory"},
-      {key:"meat",char:SPRITES.meat,tier:2,category:"food",rarity:1,effectKey:"meat",pickupMode:"inventory"},
-      {key:"sushi",char:SPRITES.sushi,tier:3,category:"food",rarity:2,effectKey:"sushi",pickupMode:"inventory"},
-      {key:"feast",char:SPRITES.feast,tier:7,category:"food",rarity:4,effectKey:"feast",pickupMode:"inventory"},
-      {key:"potion",char:SPRITES.potion,tier:3,category:"heal",rarity:1,effectKey:"potion",pickupMode:"inventory"},
-      {key:"pill",char:SPRITES.pill,tier:3,category:"heal",rarity:2,effectKey:"pill",pickupMode:"inventory"},
-      {key:"map",char:SPRITES.map,tier:4,category:"utility",rarity:2,effectKey:"map",pickupMode:"inventory"},
-      {key:"sun",char:SPRITES.sun,tier:4,category:"utility",rarity:2,effectKey:"sun",pickupMode:"instant"},
-      {key:"shield",char:SPRITES.shield,tier:6,category:"armor",rarity:3,effectKey:"shield",pickupMode:"instant"},
-      {key:"axe",char:SPRITES.axe,tier:6,category:"weapon",rarity:3,effectKey:"axe",pickupMode:"inventory"},
-      {key:"diamond",char:SPRITES.diamond,tier:7,category:"armor",rarity:3,effectKey:"diamond",pickupMode:"inventory"},
-      {key:"dagger",char:SPRITES.dagger,tier:6,category:"weapon",rarity:3,effectKey:"dagger",pickupMode:"instant"},
-      {key:"bow",char:SPRITES.bow,tier:8,category:"weapon",rarity:4,effectKey:"bow",pickupMode:"inventory"},
-      {key:"wand",char:SPRITES.wand,tier:9,category:"weapon",rarity:5,effectKey:"wand",pickupMode:"inventory"},
-      {key:"star",char:SPRITES.star,tier:10,category:"utility",rarity:5,effectKey:"star",pickupMode:"inventory"},
-      {key:"poop",char:SPRITES.poop,tier:1,category:"junk",rarity:2,effectKey:"poop",pickupMode:"inventory"},
-      {key:"bean",char:SPRITES.bean,tier:8,category:"growth",rarity:4,effectKey:"bean",pickupMode:"instant"},
-      {key:"scroll",char:SPRITES.scroll,tier:5,category:"utility",rarity:4,effectKey:"scroll",pickupMode:"inventory"}
+      {key:"rice",spriteId:"rice",tier:1,category:"food",rarity:1,effectKey:"rice",pickupMode:"inventory"},
+      {key:"oden",spriteId:"oden",tier:1,category:"food",rarity:1,effectKey:"oden",pickupMode:"inventory"},
+      {key:"cake",spriteId:"cake",tier:2,category:"food",rarity:1,effectKey:"cake",pickupMode:"inventory"},
+      {key:"meat",spriteId:"meat",tier:2,category:"food",rarity:1,effectKey:"meat",pickupMode:"inventory"},
+      {key:"sushi",spriteId:"sushi",tier:3,category:"food",rarity:2,effectKey:"sushi",pickupMode:"inventory"},
+      {key:"feast",spriteId:"feast",tier:7,category:"food",rarity:4,effectKey:"feast",pickupMode:"inventory"},
+      {key:"potion",spriteId:"potion",tier:3,category:"heal",rarity:1,effectKey:"potion",pickupMode:"inventory"},
+      {key:"pill",spriteId:"pill",tier:3,category:"heal",rarity:2,effectKey:"pill",pickupMode:"inventory"},
+      {key:"map",spriteId:"map",tier:4,category:"utility",rarity:2,effectKey:"map",pickupMode:"inventory"},
+      {key:"sun",spriteId:"sun",tier:4,category:"utility",rarity:2,effectKey:"sun",pickupMode:"instant"},
+      {key:"shield",spriteId:"shield",tier:6,category:"armor",rarity:3,effectKey:"shield",pickupMode:"instant"},
+      {key:"axe",spriteId:"axe",tier:6,category:"weapon",rarity:3,effectKey:"axe",pickupMode:"inventory"},
+      {key:"diamond",spriteId:"diamond",tier:7,category:"armor",rarity:3,effectKey:"diamond",pickupMode:"inventory"},
+      {key:"dagger",spriteId:"dagger",tier:6,category:"weapon",rarity:3,effectKey:"dagger",pickupMode:"instant"},
+      {key:"bow",spriteId:"bow",tier:8,category:"weapon",rarity:4,effectKey:"bow",pickupMode:"inventory"},
+      {key:"wand",spriteId:"wand",tier:9,category:"weapon",rarity:5,effectKey:"wand",pickupMode:"inventory"},
+      {key:"star",spriteId:"star",tier:10,category:"utility",rarity:5,effectKey:"star",pickupMode:"inventory"},
+      {key:"poop",spriteId:"poop",tier:1,category:"junk",rarity:2,effectKey:"poop",pickupMode:"inventory"},
+      {key:"bean",spriteId:"bean",tier:8,category:"growth",rarity:4,effectKey:"bean",pickupMode:"instant"},
+      {key:"scroll",spriteId:"scroll",tier:5,category:"utility",rarity:4,effectKey:"scroll",pickupMode:"inventory"}
     ];
     const ITEM_DEF_BY_KEY = Object.fromEntries(ITEM_DEFS.map((d)=>[d.key,d]));
 
@@ -803,11 +768,27 @@
         "'":"&#39;"
       }[ch]));
     }
-    function spriteAsset(sprite){ return SPRITE_ASSETS[sprite] || ""; }
-    function spriteMarkup(sprite, className = "sprite-img"){
-      const src = spriteAsset(sprite);
-      if(!src) return escapeHtml(sprite);
-      return `<img class="${className}" src="${src}" alt="${escapeHtml(sprite)}" draggable="false">`;
+    function spriteIdFor(subject){
+      if(typeof subject === "string") return subject;
+      return subject?.spriteId || subject?.key || "";
+    }
+    function spriteGlyph(subject){
+      const spriteId = spriteIdFor(subject);
+      return SPRITES[spriteId] || (typeof subject === "string" ? subject : "");
+    }
+    function spriteAsset(subject){ return SPRITE_ASSETS[spriteIdFor(subject)] || ""; }
+    function spriteMarkup(subject, className = "sprite-img"){
+      const src = spriteAsset(subject);
+      const alt = spriteGlyph(subject);
+      if(!src) return escapeHtml(alt);
+      return `<img class="${className}" src="${src}" alt="${escapeHtml(alt)}" draggable="false">`;
+    }
+    function setSpriteContent(el, subject){ el.innerHTML = spriteMarkup(subject); }
+    function createProjectile(spriteId, extraClass = ""){
+      const el = document.createElement("div");
+      el.className = `projectile ${extraClass}`.trim();
+      if(spriteId) setSpriteContent(el, spriteId);
+      return el;
     }
     const expToNextLevel = (level = state.player.level) => level * 3;
     const calcDamage = (atk,def) => Math.max(1, atk - Math.floor(def * 0.6) + randInt(-1,1));
@@ -996,7 +977,7 @@ async function toggleSound(){
 
     function invToString(){
       normalizeInventorySize();
-      return state.inventory.map((slot)=>slot?slot.char:"▢").join(" ");
+      return state.inventory.map((slot)=>slot?spriteGlyph(slot):"▢").join(" ");
     }
     function isInventoryFull(){
       normalizeInventorySize();
@@ -1193,14 +1174,15 @@ async function toggleSound(){
     function weightedEnemyKey(pool){ const total=pool.reduce((s,r)=>s+r.w,0); let roll=Math.random()*total; for(const row of pool){ roll-=row.w; if(roll<=0) return row.enemyKey; } return pool[pool.length-1].enemyKey; }
     const spriteForItemKey = (itemKey) => {
       const def = itemDefByKey(itemKey);
-      if(def) return def.char;
-      return SPRITES[itemKey] || SPRITES.star;
+      if(def) return def.spriteId || def.key;
+      return SPRITES[itemKey] ? itemKey : "star";
     };
 
     function createItem(itemKey, tier=0){
       const def = itemDefByKey(itemKey);
-      if(!def) return {key:itemKey, char:spriteForItemKey(itemKey), tier};
-      return {key:def.key, char:def.char, category:def.category, rarity:def.rarity, effectKey:def.effectKey, pickupMode:def.pickupMode || "inventory", tier};
+      if(!def) return {key:itemKey, spriteId:spriteForItemKey(itemKey), tier};
+      const spriteId = def.spriteId || def.key;
+      return {key:def.key, spriteId, category:def.category, rarity:def.rarity, effectKey:def.effectKey, pickupMode:def.pickupMode || "inventory", tier};
     }
 
     function placeItemAt(itemKey,x,y){
@@ -1288,8 +1270,8 @@ async function toggleSound(){
         x,
         y,
         key:def.key,
+        spriteId:def.spriteId || def.key,
         debugId: debugEnemyInstanceSeq++,
-        char:def.char,
         tier,
         exp:def.exp,
         score:def.score,
@@ -1373,7 +1355,7 @@ async function toggleSound(){
       for(const p of pool){
         if(placed>=total) break;
         if(Math.random()<0.5) state.enemies.push(spawnEnemy("mimic", p.x, p.y));
-        else state.floorObjects.push({x:p.x,y:p.y,key:"chest",char:SPRITES.mimic,trigger:"step",oneShot:true});
+        else state.floorObjects.push({x:p.x,y:p.y,key:"chest",spriteId:"mimic",trigger:"step",oneShot:true});
         placed += 1;
       }
     }
@@ -1385,7 +1367,7 @@ async function toggleSound(){
       let pool = randomFloorPos().filter((p)=>positionFree(p.x,p.y));
       if(!pool.length) return;
       const picked = pool[randInt(0, pool.length-1)];
-      state.floorObjects.push({x:picked.x,y:picked.y,key:"asahiyama",char:SPRITES.asahiyama,trigger:"step",oneShot:true});
+      state.floorObjects.push({x:picked.x,y:picked.y,key:"asahiyama",spriteId:"asahiyama",trigger:"step",oneShot:true});
     }
 
     function triggerAsahiyama(floorObject){
@@ -1462,13 +1444,13 @@ async function toggleSound(){
     // ===== Render / UI =====
     function getCellSprite(x, y, visibleNow, seen, hasMap){
       if(!visibleNow && !seen) return " ";
-      if(state.player.x===x&&state.player.y===y) return SPRITES.player;
+      if(state.player.x===x&&state.player.y===y) return "player";
       if(!visibleNow) return " ";
-      if(state.ladder.x===x&&state.ladder.y===y) return SPRITES.ladder;
-      const it=itemAt(x,y); if(it) return it.char;
-      const floorObject=objectAt(x,y); if(floorObject) return floorObject.char;
-      const en=enemyAt(x,y); if(en) return en.char;
-      return hasMap && state.map[y] && state.map[y][x]===TILE_FLOOR ? SPRITES.floor : " ";
+      if(state.ladder.x===x&&state.ladder.y===y) return "ladder";
+      const it=itemAt(x,y); if(it) return it.spriteId || it.key;
+      const floorObject=objectAt(x,y); if(floorObject) return floorObject.spriteId || floorObject.key;
+      const en=enemyAt(x,y); if(en) return en.spriteId || en.key;
+      return hasMap && state.map[y] && state.map[y][x]===TILE_FLOOR ? "floor" : " ";
     }
 
     function getCameraOrigin(){
@@ -1558,7 +1540,7 @@ async function toggleSound(){
       const visibleSlotCount = Math.max(0, Math.min(state.invSize, 6));
       return Array.from({length:visibleSlotCount}, (_,idx)=>{
         const slot = state.inventory[idx];
-        const itemText = slot ? spriteMarkup(slot.char) : "▢";
+        const itemText = slot ? spriteMarkup(slot.spriteId || slot.key) : "▢";
         const keyText = `${idx+1}`;
         const emptyClass = slot ? "" : " empty";
         return `<div class="item-slot${emptyClass}" data-slot-index="${idx}"><div class="slot-key">${keyText}</div><div class="slot-item">${itemText}</div></div>`;
@@ -1861,7 +1843,7 @@ async function toggleSound(){
       const def = enemyDefFromInstance(enemy);
       const enemyKey = def?.key || enemy.key;
       if(enemyKey === "chick") addLog("🐥「たくましい子…」");
-      else addLog(`${enemy.char}をたおした！`);
+      else addLog(`${spriteGlyph(enemy)}をたおした！`);
       if(state.kills[enemyKey]!==undefined) state.kills[enemyKey] += 1;
       state.player.exp += enemy.exp;
       if(enemyKey === "bossAsahiyama"){
@@ -1882,8 +1864,8 @@ async function toggleSound(){
           const effect = itemDef ? ITEM_EFFECTS[itemDef.effectKey] : null;
           if(pickupMode === ITEM_PICKUP_MODE.INSTANT){
             if(effect) effect(item, -1, {source:"pickup"}).catch((error)=>console.error(error));
-          }else if(addToInventory(item)) addLog(`${item.char}を手に入れた。(${invToString()})`);
-          else if(placeItemAt(type, enemy.x, enemy.y)) addLog(`持ち物がいっぱいだ。${item.char}が落ちた。`);
+          }else if(addToInventory(item)) addLog(`${spriteGlyph(item)}を手に入れた。(${invToString()})`);
+          else if(placeItemAt(type, enemy.x, enemy.y)) addLog(`持ち物がいっぱいだ。${spriteGlyph(item)}が落ちた。`);
         }
       }else{
         dropItemFromRule(enemy.x, enemy.y, dropRule);
@@ -1943,7 +1925,7 @@ async function toggleSound(){
       }
 
       if(enemyKey === "skull"){
-        const before=state.player.exp; state.player.exp=Math.max(0,state.player.exp-damage); addLog(`${enemy.char}の呪い！ EXP-${before-state.player.exp}`);
+        const before=state.player.exp; state.player.exp=Math.max(0,state.player.exp-damage); addLog(`${spriteGlyph(enemy)}の呪い！ EXP-${before-state.player.exp}`);
         if(!state.player.diamondWard && Math.random()<0.2){ state.player.maxHp=Math.max(1,state.player.maxHp-1); if(state.player.hp>state.player.maxHp) state.player.hp=state.player.maxHp; addLog("最大HPが1減った…"); }
       }
 
@@ -1957,20 +1939,20 @@ async function toggleSound(){
         const extraHp = randInt(1, 2);
         applyPlayerDamage(extraHp);
 
-        addLog(`${enemy.char}の冷気！ 満腹${beforeHunger}→${state.player.hunger} & 追加${extraHp}ダメージ！`);
+        addLog(`${spriteGlyph(enemy)}の冷気！ 満腹${beforeHunger}→${state.player.hunger} & 追加${extraHp}ダメージ！`);
       }
       if(enemyKey === "dragon" && state.player.hp>0 && Math.random()<0.5){
         const flame = Math.max(1, Math.ceil(state.player.hp * 0.12) - Math.floor(playerDefValue() / 3));
         applyPlayerDamage(flame);
-        addLog(`${enemy.char}の炎！ 追加${flame}ダメージ！`);
+        addLog(`${spriteGlyph(enemy)}の炎！ 追加${flame}ダメージ！`);
       }
-      if(enemyKey === "zombie" && state.player.hp>0 && !state.player.diamondWard){ const corrosion = Math.max(0, Math.min(damage * 2, 10) - randInt(0,2)); if(corrosion>0){ state.player.hungerMax=Math.max(1,state.player.hungerMax-corrosion); if(state.player.hunger>state.player.hungerMax) state.player.hunger=state.player.hungerMax; updateHungerWarning(); addLog(`${enemy.char}の腐食！ 最大満腹-${corrosion}`);} }
+      if(enemyKey === "zombie" && state.player.hp>0 && !state.player.diamondWard){ const corrosion = Math.max(0, Math.min(damage * 2, 10) - randInt(0,2)); if(corrosion>0){ state.player.hungerMax=Math.max(1,state.player.hungerMax-corrosion); if(state.player.hunger>state.player.hungerMax) state.player.hunger=state.player.hungerMax; updateHungerWarning(); addLog(`${spriteGlyph(enemy)}の腐食！ 最大満腹-${corrosion}`);} }
       if(enemyKey === "invader" && state.player.hp>0 && !state.player.diamondWard && Math.random()<0.1){ state.player.baseDef=Math.max(1,state.player.baseDef-1); addLog("防御力が下がった…"); }
       if((enemyKey === "spider" && Math.random()<0.2) || (enemyKey === "snake" && Math.random()<0.3)){
         if(state.player.hp>0 && !state.player.diamondWard){ state.player.poison=true; addLog("毒を受けた！"); playSe("poison"); }
       }
 
-      if(state.player.hp<=0) endAsGameOver({cause:"enemy", enemyChar:enemy.char});
+      if(state.player.hp<=0) endAsGameOver({cause:"enemy", enemyChar:spriteGlyph(enemy)});
     }
 
     async function pickupItem(){
@@ -1989,11 +1971,11 @@ async function toggleSound(){
       if(!addToInventory(it)){ addLog("持ち物がいっぱいだ。"); return; }
       state.items = state.items.filter((i)=>i!==it);
       playSe("item");
-      if(it.key === "poop" || it.char === "💩"){
+      if(it.key === "poop"){
         addLog("💩を拾った。");
         addLog("…これは、『かりんとう』というお菓子だ…");
       }else{
-        addLog(`${it.char}を拾った。(${invToString()})`);
+        addLog(`${spriteGlyph(it)}を拾った。(${invToString()})`);
       }
     }
 
@@ -2017,11 +1999,11 @@ async function openChest(floorObject){
   }
 
   if(addToInventory(item)){
-    addLog(`${item.char}を手に入れた。(${invToString()})`);
+    addLog(`${spriteGlyph(item)}を手に入れた。(${invToString()})`);
     return;
   }
 
-  if(placeItemAtPlayerTile(item.key, state.player.x, state.player.y)) addLog(`持ち物がいっぱいだ。${item.char}が落ちた。`);
+  if(placeItemAtPlayerTile(item.key, state.player.x, state.player.y)) addLog(`持ち物がいっぱいだ。${spriteGlyph(item)}が落ちた。`);
 }
 
     async function triggerFloorObject(){
@@ -2149,7 +2131,7 @@ async function openChest(floorObject){
       const slot = state.inventory[slotIndex]; if(!slot){ addLog(`スロット${slotIndex+1}は空だ。`); return; }
       const def = itemDefByKey(slot.key);
       const effect = def ? ITEM_EFFECTS[def.effectKey] : null;
-      if(!effect){ addLog(`${slot.char}は使えない。`); return; }
+      if(!effect){ addLog(`${spriteGlyph(slot)}は使えない。`); return; }
       const result = await effect(slot, slotIndex, {source:"inventory"});
       if(result?.consumed) state.inventory[slotIndex]=null;
       if(result?.endTurn) endTurn();
@@ -2177,7 +2159,7 @@ async function openChest(floorObject){
         return;
       }
       state.inventory[slotIndex]=null;
-      addLog(`${slot.char}を足元に置いた。`);
+      addLog(`${spriteGlyph(slot)}を足元に置いた。`);
       render();
     }
 
@@ -2267,6 +2249,7 @@ async function openChest(floorObject){
       }
       const metrics = getGridMetrics();
       el.style.display="flex";
+      el.style.setProperty("--projectile-cell", `${metrics.cell}px`);
       el.style.width=`${metrics.cell}px`;
       el.style.height=`${metrics.cell}px`;
       el.style.fontSize=`${Math.max(12, metrics.cell * 0.78)}px`;
@@ -2302,9 +2285,7 @@ async function openChest(floorObject){
         return false;
       }
       state.inputLocked=true;
-      const el=document.createElement("div");
-      el.className="projectile";
-      el.textContent = dirX!==0 ? "-" : "｜";
+      const el=createProjectile(null, `projectile-bow ${dirX!==0 ? "horizontal" : "vertical"}`);
       let x=state.player.x;
       let y=state.player.y;
       setProjectilePos(el,x,y);
@@ -2321,7 +2302,7 @@ async function openChest(floorObject){
         activateMimic(hitEnemy);
         applyDamage(hitEnemy, damage, "", false);
         showDamagePopup(hitEnemy.x, hitEnemy.y, damage, "normal");
-        addLog(`🏹が${hitEnemy.char}に命中！`);
+        addLog(`🏹が${spriteGlyph(hitEnemy)}に命中！`);
         if(hitEnemy.hp<=0) killEnemy(hitEnemy);
         render();
       } finally {
@@ -2374,9 +2355,7 @@ async function openChest(floorObject){
       let hitCount = 0;
       try{
         for(const cell of path){
-          const el=document.createElement("div");
-          el.className="projectile";
-          el.textContent=SPRITES.fire;
+          const el=createProjectile("fire");
           setProjectilePos(el,cell.x,cell.y);
           projectileLayer.appendChild(el);
           flames.push(el);
@@ -2390,7 +2369,7 @@ async function openChest(floorObject){
             const damage = Math.max(1, Math.floor(effectiveAtk * fullnessRatio));
             activateMimic(en);
             applyDamage(en, damage, "", false);
-            addLog(`🔥が${en.char}を焼いた！ ${damage}ダメージ！`);
+            addLog(`🔥が${spriteGlyph(en)}を焼いた！ ${damage}ダメージ！`);
             hitCount += 1;
           }
           render();
@@ -2411,7 +2390,7 @@ async function openChest(floorObject){
       if(state.player.ibo<1){ addLog("イボがない！"); return; }
       state.inputLocked=true; state.player.ibo-=1; addLog("いぼビーム！"); playSe("beam");
       const dirs=[[0,-1],[0,1],[-1,0],[1,0]]; const hitSet=new Set();
-      const bullets=dirs.map(([dx,dy])=>{ const el=document.createElement("div"); el.className="projectile"; el.textContent=SPRITES.orb; setProjectilePos(el,state.player.x,state.player.y); projectileLayer.appendChild(el); return {x:state.player.x,y:state.player.y,dx,dy,el,active:true}; });
+      const bullets=dirs.map(([dx,dy])=>{ const el=createProjectile("orb"); setProjectilePos(el,state.player.x,state.player.y); projectileLayer.appendChild(el); return {x:state.player.x,y:state.player.y,dx,dy,el,active:true}; });
       try{
         while(bullets.some((b)=>b.active)){
           for(const b of bullets){
@@ -2426,7 +2405,7 @@ async function openChest(floorObject){
               const multiplier = randInt(150,200) / 100;
               const damage = Math.round(base * multiplier);
               activateMimic(en);
-              applyDamage(en, damage, en.char);
+              applyDamage(en, damage, spriteGlyph(en));
             }
           }
           render(); await sleep(PROJECTILE_STEP_MS);
@@ -2440,7 +2419,7 @@ async function openChest(floorObject){
       if(state.gameOver||state.inputLocked) return;
       state.inputLocked=true; addLog("🌟が弾けた！"); playSe("star");
       const dirs=[[0,-1],[0,1],[-1,0],[1,0]]; const hitSet=new Set();
-      const bullets=dirs.map(([dx,dy])=>{ const el=document.createElement("div"); el.className="projectile"; el.textContent=SPRITES.starBeam; setProjectilePos(el,state.player.x,state.player.y); projectileLayer.appendChild(el); return {x:state.player.x,y:state.player.y,dx,dy,el,active:true}; });
+      const bullets=dirs.map(([dx,dy])=>{ const el=createProjectile("starBeam"); setProjectilePos(el,state.player.x,state.player.y); projectileLayer.appendChild(el); return {x:state.player.x,y:state.player.y,dx,dy,el,active:true}; });
       try{
         while(bullets.some((b)=>b.active)){
           for(const b of bullets){
@@ -2453,7 +2432,7 @@ async function openChest(floorObject){
               hitSet.add(en);
               const beamBase = calcDamage(playerAtkValue(), en.def);
               activateMimic(en);
-              applyDamage(en, beamBase*4, en.char);
+              applyDamage(en, beamBase*4, spriteGlyph(en));
             }
           }
           render(); await sleep(PROJECTILE_STEP_MS);
@@ -2474,9 +2453,7 @@ async function openChest(floorObject){
       const [dx,dy]=dirs[randInt(0,dirs.length-1)];
       state.inputLocked=true;
       addLog("💩  くそまほう！　💩　茶色い疾風が勢いよく飛び出す！！");
-      const el=document.createElement("div");
-      el.className="projectile";
-      el.textContent=SPRITES.poop;
+      const el=createProjectile("poop");
       let x=state.player.x,y=state.player.y;
       setProjectilePos(el,x,y);
       projectileLayer.appendChild(el);
@@ -2494,7 +2471,7 @@ async function openChest(floorObject){
           if(en){
             const damage = calcDamage(playerAtkValue()*5, en.def);
             activateMimic(en);
-            applyDamage(en, damage, en.char);
+            applyDamage(en, damage, spriteGlyph(en));
             addLog(`💩が突きささる！ ${damage}ダメージ！`);
             if(en.hp<=0) killEnemy(en);
             break;
@@ -2550,9 +2527,7 @@ async function openChest(floorObject){
 
     async function wizardLightningAttack(enemy, shot){
       addLog("🧙‍♂️が雷を放った！");
-      const el=document.createElement("div");
-      el.className="projectile";
-      el.textContent="⚡️";
+      const el=createProjectile(null, "projectile-lightning");
       let x=enemy.x;
       let y=enemy.y;
       setProjectilePos(el,x,y);
@@ -2569,7 +2544,7 @@ async function openChest(floorObject){
             applyPlayerDamage(damage);
             addLog(`⚡️が${playerName()}に${damage}ダメージ！`);
             if(state.player.hp<=0){
-              endAsGameOver({cause:"enemy", enemyChar:enemy.char});
+              endAsGameOver({cause:"enemy", enemyChar:spriteGlyph(enemy)});
             }
             break;
           }
@@ -2595,7 +2570,7 @@ async function openChest(floorObject){
             const fireDamage = Math.max(1, calcDamage(en.atk + 3, playerDefValue()) + 2);
             applyPlayerDamage(fireDamage);
             addLog(`🌋あさひやまの灼熱弾！ ${playerName()}に${fireDamage}ダメージ！`);
-            if(state.player.hp<=0) endAsGameOver({cause:"enemy", enemyChar:en.char});
+            if(state.player.hp<=0) endAsGameOver({cause:"enemy", enemyChar:spriteGlyph(en)});
             if(state.gameOver) return;
             continue;
           }
