@@ -150,6 +150,12 @@
       pointer-events:none;
       user-select:none;
     }
+    .cell-stack { position:relative; width:100%; height:100%; display:block; }
+    .cell-stack .sprite-img { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+    .cell-stack-item { width:62%; height:62%; transform:translate(-72%,-28%) !important; opacity:.9; filter:drop-shadow(0 1px 1px rgba(0,0,0,.65)); }
+    .cell-stack-enemy { width:94%; height:94%; z-index:1; filter:drop-shadow(0 2px 2px rgba(0,0,0,.58)); }
+    .player-sprite { width:94%; height:94%; }
+    .player-sprite-flip { transform:scaleX(-1); }
     .cell-floor {
       background:
         radial-gradient(circle at 20% 20%, rgba(255,255,255,.03), rgba(255,255,255,0) 35%),
@@ -432,6 +438,7 @@
     const TILE_WALL = "#";
     const TILE_FLOOR = ".";
     const PROJECTILE_STEP_MS = 40;
+    const MOVE_REPEAT_INTERVAL_MS = 160;
     const MINIMAP_SIZE = 128;
     const MINIMAP_TILE = 4;
     // wizardは遠距離攻撃が強いため、近接攻撃を少し弱くする
@@ -447,14 +454,20 @@
     let debugEnemyInstanceSeq = 1;
     const SPRITES = {
       player:"🧔", wall:"🧱", floor:".", ladder:"🪜", orb:"🟣", starBeam:"✨",
-      dog:"🐕", wolf:"🐺", lion:"🦁", dragon:"🐉", ghost:"👻", zombie:"🧟", skull:"☠️", invader:"👾", spider:"🕷️", bat:"🦇", snake:"🐍", dino:"🦖", chick:"🐥", mimic:"🎁", rain:"🌧️", wizard:"🧙‍♂️", bossAsahiyama:"🌋",
-      rice:"🍙", oden:"🍢", cake:"🍰", meat:"🥩", sushi:"🍣", feast:"🍖", potion:"🧪", pill:"💊", map:"👁", shield:"🛡️", axe:"🪓", diamond:"💎", dagger:"🗡️", bow:"🏹", wand:"🪄", fire:"🔥", star:"🌟", sun:"🌤️", poop:"💩", bean:"🫘", scroll:"📜", asahiyama:"🏔️"
+      dog:"🐕", wolf:"🐺", lion:"🦁", dragon:"🐉", ghost:"👻", zombie:"🧟", skull:"☠️", invader:"👾", spider:"🕷️", bat:"🦇", snake:"🐍", dino:"🦖", chick:"🐥", mimic:"🎁", rain:"🌧️", wizard:"🧙‍♂️", bossAsahiyama:"🗻", bossAsahiyamaRage:"🌋",
+      rice:"🍙", oden:"🍢", cake:"🍰", meat:"🥩", sushi:"🍣", feast:"🍖", potion:"🧪", pill:"💊", map:"👁", shield:"🛡️", axe:"🪓", diamond:"💎", dagger:"🗡️", bow:"🏹", wand:"🪄", fire:"🔥", star:"🌟", sun:"🌤️", poop:"💩", bean:"🫘", scroll:"📜", asahiyama:"🗻"
     };
     // Asset keys are stable game-facing IDs. Emoji remain only as text labels and alt text.
     const SPRITE_ASSETS = {
       player:"assets/noto-emoji/png/128/emoji_u1f9d4.png", wall:"assets/noto-emoji/png/128/emoji_u1f9f1.png", ladder:"assets/noto-emoji/png/128/emoji_u1fa9c.png", orb:"assets/noto-emoji/png/128/emoji_u1f7e3.png", starBeam:"assets/noto-emoji/png/128/emoji_u2728.png",
-      dog:"assets/noto-emoji/png/128/emoji_u1f415.png", wolf:"assets/noto-emoji/png/128/emoji_u1f43a.png", lion:"assets/noto-emoji/png/128/emoji_u1f981.png", dragon:"assets/noto-emoji/png/128/emoji_u1f409.png", ghost:"assets/noto-emoji/png/128/emoji_u1f47b.png", zombie:"assets/noto-emoji/png/128/emoji_u1f9df.png", skull:"assets/noto-emoji/png/128/emoji_u2620_fe0f.png", invader:"assets/noto-emoji/png/128/emoji_u1f47e.png", spider:"assets/noto-emoji/png/128/emoji_u1f577_fe0f.png", bat:"assets/noto-emoji/png/128/emoji_u1f987.png", snake:"assets/noto-emoji/png/128/emoji_u1f40d.png", dino:"assets/noto-emoji/png/128/emoji_u1f996.png", chick:"assets/noto-emoji/png/128/emoji_u1f425.png", mimic:"assets/noto-emoji/png/128/emoji_u1f381.png", rain:"assets/noto-emoji/png/128/emoji_u1f327_fe0f.png", wizard:"assets/noto-emoji/png/128/emoji_u1f9d9_200d_2642_fe0f.png", bossAsahiyama:"assets/noto-emoji/png/128/emoji_u1f30b.png",
-      rice:"assets/noto-emoji/png/128/emoji_u1f359.png", oden:"assets/noto-emoji/png/128/emoji_u1f362.png", cake:"assets/noto-emoji/png/128/emoji_u1f370.png", meat:"assets/noto-emoji/png/128/emoji_u1f969.png", sushi:"assets/noto-emoji/png/128/emoji_u1f363.png", feast:"assets/noto-emoji/png/128/emoji_u1f356.png", potion:"assets/noto-emoji/png/128/emoji_u1f9ea.png", pill:"assets/noto-emoji/png/128/emoji_u1f48a.png", map:"assets/noto-emoji/png/128/emoji_u1f441.png", shield:"assets/noto-emoji/png/128/emoji_u1f6e1_fe0f.png", axe:"assets/noto-emoji/png/128/emoji_u1fa93.png", diamond:"assets/noto-emoji/png/128/emoji_u1f48e.png", dagger:"assets/noto-emoji/png/128/emoji_u1f5e1_fe0f.png", bow:"assets/noto-emoji/png/128/emoji_u1f3f9.png", wand:"assets/noto-emoji/png/128/emoji_u1fa84.png", fire:"assets/noto-emoji/png/128/emoji_u1f525.png", star:"assets/noto-emoji/png/128/emoji_u1f31f.png", sun:"assets/noto-emoji/png/128/emoji_u1f324_fe0f.png", poop:"assets/noto-emoji/png/128/emoji_u1f4a9.png", bean:"assets/noto-emoji/png/128/emoji_u1fad8.png", scroll:"assets/noto-emoji/png/128/emoji_u1f4dc.png", asahiyama:"assets/noto-emoji/png/128/emoji_u1f3d4_fe0f.png"
+      dog:"assets/noto-emoji/png/128/emoji_u1f415.png", wolf:"assets/noto-emoji/png/128/emoji_u1f43a.png", lion:"assets/noto-emoji/png/128/emoji_u1f981.png", dragon:"assets/noto-emoji/png/128/emoji_u1f409.png", ghost:"assets/noto-emoji/png/128/emoji_u1f47b.png", zombie:"assets/noto-emoji/png/128/emoji_u1f9df.png", skull:"assets/noto-emoji/png/128/emoji_u2620_fe0f.png", invader:"assets/noto-emoji/png/128/emoji_u1f47e.png", spider:"assets/noto-emoji/png/128/emoji_u1f577_fe0f.png", bat:"assets/noto-emoji/png/128/emoji_u1f987.png", snake:"assets/noto-emoji/png/128/emoji_u1f40d.png", dino:"assets/noto-emoji/png/128/emoji_u1f996.png", chick:"assets/noto-emoji/png/128/emoji_u1f425.png", mimic:"assets/noto-emoji/png/128/emoji_u1f381.png", rain:"assets/noto-emoji/png/128/emoji_u1f327_fe0f.png", wizard:"assets/noto-emoji/png/128/emoji_u1f9d9_200d_2642_fe0f.png", bossAsahiyama:"assets/noto-emoji/png/128/emoji_u1f5fb.png", bossAsahiyamaRage:"assets/noto-emoji/png/128/emoji_u1f30b.png",
+      rice:"assets/noto-emoji/png/128/emoji_u1f359.png", oden:"assets/noto-emoji/png/128/emoji_u1f362.png", cake:"assets/noto-emoji/png/128/emoji_u1f370.png", meat:"assets/noto-emoji/png/128/emoji_u1f969.png", sushi:"assets/noto-emoji/png/128/emoji_u1f363.png", feast:"assets/noto-emoji/png/128/emoji_u1f356.png", potion:"assets/noto-emoji/png/128/emoji_u1f9ea.png", pill:"assets/noto-emoji/png/128/emoji_u1f48a.png", map:"assets/noto-emoji/png/128/emoji_u1f441.png", shield:"assets/noto-emoji/png/128/emoji_u1f6e1_fe0f.png", axe:"assets/noto-emoji/png/128/emoji_u1fa93.png", diamond:"assets/noto-emoji/png/128/emoji_u1f48e.png", dagger:"assets/noto-emoji/png/128/emoji_u1f5e1_fe0f.png", bow:"assets/noto-emoji/png/128/emoji_u1f3f9.png", wand:"assets/noto-emoji/png/128/emoji_u1fa84.png", fire:"assets/noto-emoji/png/128/emoji_u1f525.png", star:"assets/noto-emoji/png/128/emoji_u1f31f.png", sun:"assets/noto-emoji/png/128/emoji_u1f324_fe0f.png", poop:"assets/noto-emoji/png/128/emoji_u1f4a9.png", bean:"assets/noto-emoji/png/128/emoji_u1fad8.png", scroll:"assets/noto-emoji/png/128/emoji_u1f4dc.png", asahiyama:"assets/noto-emoji/png/128/emoji_u1f5fb.png"
+    };
+    const PLAYER_SPRITE_ASSETS = {
+      up:["assets/player/back-0.png", "assets/player/back-1.png"],
+      down:["assets/player/front-0.png", "assets/player/front-1.png"],
+      right:["assets/player/right-0.png", "assets/player/right-1.png"],
+      left:["assets/player/right-0.png", "assets/player/right-1.png"]
     };
 
     const ENEMY_DEFS = [
@@ -627,7 +640,7 @@
     });
 
     const createEmptyInventory = (size = INITIAL_INV_SIZE) => Array.from({length:size}, ()=>null);
-    const createInitialPlayer = () => ({...INITIAL_PLAYER_PARAMS, facing:{x:0,y:-1}});
+    const createInitialPlayer = () => ({...INITIAL_PLAYER_PARAMS, facing:{x:0,y:-1}, animationFrame:0});
 
     // ===== Game state =====
     const savedProfileRaw = localStorage.getItem("bojirogue_profile");
@@ -649,12 +662,13 @@
       invSize:INITIAL_INV_SIZE,inventory:createEmptyInventory(INITIAL_INV_SIZE),bestScore:initialBestScore,bestScoreStarred:initialBestScoreStarred,bestName:initialBestName,playerName:initialPlayerName,editingName:false,nameInput:initialPlayerName,nameInputError:"",isComposingName:false,score:0,turns:0,
       floorHasShield:false,floorHasAxe:false,
       // 今回のGAME CLEARでBEST更新したかを示す、エンディング演出専用の非永続フラグ。
-      bossCleared:false,clearLadder:null,endingVisible:false,endingPhase:"hidden",endingStarted:false,bestUpdatedOnClear:false,
+      bossCleared:false,clearLadder:null,bossGlowTriggered:false,bossIntroTriggered:false,bossRageTriggered:false,bossRagePending:false,endingVisible:false,endingPhase:"hidden",endingStarted:false,bestUpdatedOnClear:false,
       endingReturnPromptVisible:false,endingReturnReady:false,endingReturnStarted:false,endingReturnStarVisible:false,
       kills:buildEmptyKillMap(),
       player:createInitialPlayer(),
       iboCooldown:0,starving:false,hungerLowNotified:false,
       blockedWallMoveKey:null,
+      lastMoveRepeatAt:0,
       prevCameraOrigin:null,
       debugFloorBuffer:"",
       debugMode:false,
@@ -777,11 +791,26 @@
       return SPRITES[spriteId] || (typeof subject === "string" ? subject : "");
     }
     function spriteAsset(subject){ return SPRITE_ASSETS[spriteIdFor(subject)] || ""; }
+    function playerSpriteMarkup(className){
+      const facing = state.player?.facing || {x:0,y:-1};
+      const direction = facing.y < 0 ? "up" : (facing.y > 0 ? "down" : (facing.x < 0 ? "left" : "right"));
+      const frame = state.player?.animationFrame === 1 ? 1 : 0;
+      const src = PLAYER_SPRITE_ASSETS[direction][frame];
+      const flipClass = direction === "left" ? " player-sprite-flip" : "";
+      return `<img class="${className} player-sprite${flipClass}" src="${src}" alt="${escapeHtml(spriteGlyph("player"))}" draggable="false">`;
+    }
     function spriteMarkup(subject, className = "sprite-img"){
+      if(spriteIdFor(subject) === "player") return playerSpriteMarkup(className);
       const src = spriteAsset(subject);
       const alt = spriteGlyph(subject);
       if(!src) return escapeHtml(alt);
       return `<img class="${className}" src="${src}" alt="${escapeHtml(alt)}" draggable="false">`;
+    }
+    function cellSpriteMarkup(subject){
+      if(subject?.item && subject?.enemy){
+        return `<span class="cell-stack">${spriteMarkup(subject.item, "sprite-img cell-stack-item")}${spriteMarkup(subject.enemy, "sprite-img cell-stack-enemy")}</span>`;
+      }
+      return spriteMarkup(subject);
     }
     function setSpriteContent(el, subject){ el.innerHTML = spriteMarkup(subject); }
     function createProjectile(spriteId, extraClass = ""){
@@ -832,15 +861,212 @@ async function unlockAudioContext(){
   return ctx;
 }
 
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let bgmMix = null;
+    let bgmMode = "normal";
+    const BGM_STEP_MS = 310;
+    const BGM_VOICE_GAIN = 3;
+    const BGM_CHORDS = [
+      [146.83, 174.61, 220.00], // D minor
+      [130.81, 164.81, 196.00], // C major
+      [110.00, 130.81, 164.81], // A minor
+      [123.47, 146.83, 185.00]  // B-flat major
+    ];
+    const BGM_RAGE_CHORDS = [
+      [73.42, 87.31, 103.83], // D minor, one octave lower
+      [77.78, 92.50, 116.54],
+      [65.41, 77.78, 98.00],
+      [82.41, 98.00, 123.47]
+    ];
+    const BGM_ENDING_CHORDS = [
+      [130.81, 164.81, 196.00], // C major
+      [174.61, 220.00, 261.63], // F major
+      [146.83, 185.00, 220.00], // D minor
+      [130.81, 196.00, 246.94]  // C major add 9
+    ];
+
+    function playBgmVoice(frequency, start, duration, volume, wave="triangle", detune=0){
+      if(!bgmMix || !seAudioCtx) return;
+      const osc = seAudioCtx.createOscillator();
+      const filter = seAudioCtx.createBiquadFilter();
+      const gain = seAudioCtx.createGain();
+      const end = start + duration;
+      osc.type = wave;
+      osc.frequency.setValueAtTime(frequency, start);
+      osc.detune.setValueAtTime(detune, start);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(wave === "sawtooth" ? 1100 : 1800, start);
+      filter.Q.setValueAtTime(1.2, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(volume * BGM_VOICE_GAIN, start + Math.min(0.06, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(bgmMix.input);
+      osc.start(start);
+      osc.stop(end + 0.03);
+    }
+
+    function scheduleBgmStep(){
+      if(!bgmMix || !seAudioCtx || !state.soundEnabled || state.gameOver || state.gameClear){
+        stopBgm();
+        return;
+      }
+      const now = seAudioCtx.currentTime + 0.025;
+      const raging = bgmMode === "bossRage";
+      const ending = bgmMode === "ending";
+      const beat = bgmStep % 16;
+      const chords = raging ? BGM_RAGE_CHORDS : (ending ? BGM_ENDING_CHORDS : BGM_CHORDS);
+      const chord = chords[Math.floor(bgmStep / 16) % chords.length];
+      const root = chord[0];
+      if(beat % 4 === 0){
+        for(const [index, frequency] of chord.entries()){
+          playBgmVoice(frequency, now, 1.16, 0.026 - index * 0.003, "sawtooth", index === 1 ? -5 : 5);
+          playBgmVoice(frequency * 2, now + 0.012, 0.82, 0.012, "sine");
+        }
+      }
+      if(beat % 2 === 0){
+        playBgmVoice(root / 2, now, 0.22, 0.065, "triangle");
+        playBgmVoice(root / 4, now, 0.17, 0.035, "sine");
+      }
+      const melody = ending
+        ? [0, 1, 2, 1, 2, 4, 2, 1, 0, 1, 2, 4, 2, 1, 0, 2]
+        : [2, 1, 2, 0, 1, 2, 4, 2, 1, 0, 1, 2, 4, 2, 1, 0];
+      const note = chord[melody[beat] % chord.length] * (beat === 6 || beat === 12 ? 2 : 1);
+      playBgmVoice(note, now + 0.05, ending ? 0.34 : 0.20, ending ? 0.030 : 0.022, ending ? "sine" : "triangle", beat % 2 ? 3 : -3);
+      if(raging){
+        playBgmVoice(root, now, 0.13, 0.07, "sawtooth", beat % 2 ? -14 : 14);
+        if(beat % 4 === 2) playBgmVoice(chord[2] * 2, now + 0.015, 0.12, 0.045, "square");
+      }
+      bgmStep += 1;
+      bgmTimer = setTimeout(scheduleBgmStep, raging ? 190 : (ending ? 390 : BGM_STEP_MS));
+    }
+
+    function startBgm(mode="normal"){
+      if(bgmMix || !state.soundEnabled || state.gameOver || state.gameClear) return;
+      const ctx = ensureAudioContext();
+      if(!ctx || ctx.state === "suspended") return;
+      const input = ctx.createGain();
+      const dry = ctx.createGain();
+      const delay = ctx.createDelay(0.5);
+      const feedback = ctx.createGain();
+      const wet = ctx.createGain();
+      input.gain.setValueAtTime(0.0001, ctx.currentTime);
+      input.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.6);
+      dry.gain.value = 0.9;
+      delay.delayTime.value = 0.31;
+      feedback.gain.value = 0.32;
+      wet.gain.value = 0.32;
+      input.connect(dry); dry.connect(ctx.destination);
+      input.connect(delay); delay.connect(feedback); feedback.connect(delay); delay.connect(wet); wet.connect(ctx.destination);
+      bgmMix = {input, dry, delay, feedback, wet};
+      bgmMode = mode;
+      bgmStep = 0;
+      scheduleBgmStep();
+    }
+
+    function stopBgm(){
+      if(bgmTimer){ clearTimeout(bgmTimer); bgmTimer = null; }
+      if(!bgmMix || !seAudioCtx) return;
+      const mix = bgmMix;
+      bgmMix = null;
+      const now = seAudioCtx.currentTime;
+      try {
+        mix.input.gain.cancelScheduledValues(now);
+        mix.input.gain.setValueAtTime(Math.max(0.0001, mix.input.gain.value), now);
+        mix.input.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+      } catch {}
+      setTimeout(()=>{
+        for(const node of Object.values(mix)) try { node.disconnect(); } catch {}
+      }, 550);
+    }
+
+    // 各SEは独立した Audio 要素で鳴らす。攻撃中でも撃破音を別ボイスとして必ず重ねられる。
+    const SFX_SAMPLE_MAP = {
+      step:["assets/audio/kenney-rpg/footstep00.ogg", "assets/audio/kenney-rpg/footstep01.ogg", "assets/audio/kenney-rpg/footstep02.ogg"],
+      bump:["assets/audio/kenney-rpg/metalClick.ogg"],
+      attack:["assets/audio/kenney-rpg/knifeSlice.ogg", "assets/audio/kenney-rpg/knifeSlice2.ogg"],
+      critical:["assets/audio/kenney-rpg/chop.ogg", "assets/audio/kenney-rpg/metalPot1.ogg"],
+      hit:["assets/audio/kenney-rpg/chop.ogg"],
+      defeat:["assets/audio/cc0/enemy-bomb-explosion.ogg"],
+      bossDefeat:["assets/audio/cc0/enemy-bomb-explosion.ogg"],
+      item:["assets/audio/kenney-rpg/handleCoins.ogg"],
+      chest:["assets/audio/kenney-rpg/doorOpen_1.ogg"],
+      eat:["assets/audio/kenney-rpg/cloth1.ogg"],
+      heal:["assets/audio/kenney-rpg/bookOpen.ogg"],
+      equip:["assets/audio/kenney-rpg/metalClick.ogg"],
+      use:["assets/audio/kenney-rpg/bookFlip1.ogg"],
+      stairs:["assets/audio/kenney-rpg/doorOpen_1.ogg"],
+      levelup:["assets/audio/cc0/level-up-short-brass-fanfare.ogg"],
+      bossClear:["assets/audio/cc0/level-up-short-brass-fanfare.ogg"]
+    };
+    const SFX_VOLUME = { step:0.16, defeat:1, bossDefeat:0.82, levelup:0.74, bossClear:0.9 };
+    const sfxPreloads = new Set();
+    const activeSamplePlayers = new Set();
+
+    function preloadSoundSamples(){
+      for(const source of new Set(Object.values(SFX_SAMPLE_MAP).flat())){
+        const audio = new Audio(source);
+        audio.preload = "auto";
+        sfxPreloads.add(audio);
+      }
+    }
+
+    function playSample(type){
+      const samples = SFX_SAMPLE_MAP[type];
+      if(!samples?.length) return null;
+      const filenames = type === "critical"
+        ? samples
+        : [samples[Math.floor(Math.random() * samples.length)]];
+      const volume = SFX_VOLUME[type] ?? 0.44;
+      const completions = filenames.map((source)=>new Promise((resolve)=>{
+        // cloneNode() はブラウザによって読み込み状態を引き継がないことがあるため使わない。
+        const audio = new Audio(source);
+        audio.preload = "auto";
+        activeSamplePlayers.add(audio);
+        audio.volume = volume;
+        if(type === "bossDefeat") audio.playbackRate = source.includes("metalPot3.ogg") ? 0.78 : 0.9;
+        let finished = false;
+        const finish = () => {
+          if(finished) return;
+          finished = true;
+          activeSamplePlayers.delete(audio);
+          resolve();
+        };
+        audio.addEventListener("ended", finish, {once:true});
+        audio.addEventListener("error", ()=>{
+          console.warn("SE の読み込みに失敗しました:", source);
+          finish();
+        }, {once:true});
+        audio.play().catch(finish);
+        setTimeout(finish, 5000);
+      }));
+      return Promise.all(completions);
+    }
+
     function playSe(type){
       if(!state.soundEnabled) return;
       const ctx = ensureAudioContext();
       if(!ctx) return;
       if(ctx.state === "suspended") return;
+      const samplePlayback = playSample(type);
+      const sampleUsed = samplePlayback !== null;
       const now = ctx.currentTime;
       const master = ctx.createGain();
-      master.gain.setValueAtTime(0.62, now);
+      master.gain.setValueAtTime(0.48, now);
+      const delay = ctx.createDelay(0.25);
+      const feedback = ctx.createGain();
+      const wet = ctx.createGain();
+      delay.delayTime.setValueAtTime(0.105, now);
+      feedback.gain.setValueAtTime(0.22, now);
+      wet.gain.setValueAtTime(0.18, now);
       master.connect(ctx.destination);
+      master.connect(delay);
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(wet);
+      wet.connect(ctx.destination);
 
       function playToneLayer(layer){
         const start = now + (layer.d || 0);
@@ -891,9 +1117,20 @@ async function unlockAudioContext(){
       }
 
       const tonesByType = {
+        start:[{f:392,t:0.06,w:"triangle",v:0.05},{f:523,t:0.07,w:"triangle",v:0.052,d:0.06},{f:784,t:0.13,w:"sine",v:0.048,d:0.13}],
+        step:[{f0:150,f1:120,t:0.035,w:"triangle",v:0.028},{f0:95,f1:72,t:0.045,w:"sine",v:0.018,d:0.004}],
+        bump:[{f0:125,f1:88,t:0.055,w:"square",v:0.04},{f0:190,f1:145,t:0.04,w:"triangle",v:0.025,d:0.006}],
         attack:[{f0:520,f1:420,t:0.055,w:"square",v:0.085},{f0:780,f1:650,t:0.04,w:"triangle",v:0.045,d:0.004}],
+        critical:[{f0:520,f1:400,t:0.07,w:"sawtooth",v:0.08},{f0:880,f1:1320,t:0.06,w:"square",v:0.06,d:0.012},{f:1560,t:0.07,w:"triangle",v:0.045,d:0.05}],
         hit:[{f0:220,f1:120,t:0.09,w:"sawtooth",v:0.105},{f0:130,f1:90,t:0.08,w:"square",v:0.06,d:0.01}],
+        defeat:[{f0:320,f1:150,t:0.10,w:"triangle",v:0.055},{f0:520,f1:240,t:0.11,w:"sine",v:0.038,d:0.03}],
+        bossDefeat:[{f:330,t:0.08,w:"sawtooth",v:0.07},{f:440,t:0.08,w:"square",v:0.06,d:0.07},{f:660,t:0.12,w:"triangle",v:0.055,d:0.14},{f:990,t:0.15,w:"sine",v:0.045,d:0.24}],
         item:[{f0:640,f1:760,t:0.045,w:"triangle",v:0.06},{f0:960,f1:1240,t:0.05,w:"triangle",v:0.048,d:0.03}],
+        chest:[{f0:220,f1:320,t:0.065,w:"square",v:0.048},{f:740,t:0.06,w:"triangle",v:0.045,d:0.06},{f:1040,t:0.10,w:"sine",v:0.042,d:0.12}],
+        eat:[{f0:240,f1:180,t:0.055,w:"triangle",v:0.045},{f0:310,f1:390,t:0.05,w:"sine",v:0.03,d:0.045}],
+        heal:[{f0:480,f1:720,t:0.08,w:"sine",v:0.045},{f0:720,f1:1040,t:0.09,w:"triangle",v:0.037,d:0.05}],
+        equip:[{f:330,t:0.05,w:"square",v:0.04},{f:495,t:0.06,w:"triangle",v:0.044,d:0.05}],
+        use:[{f0:400,f1:560,t:0.055,w:"triangle",v:0.038},{f0:720,f1:880,t:0.05,w:"sine",v:0.028,d:0.03}],
         levelup:[{f:520,t:0.06,w:"square",v:0.055},{f:660,t:0.06,w:"square",v:0.052,d:0.05},{f:880,t:0.085,w:"triangle",v:0.05,d:0.10}],
         clear:[{f:523,t:0.09,w:"triangle",v:0.055},{f:659,t:0.09,w:"triangle",v:0.05,d:0.08},{f:784,t:0.13,w:"triangle",v:0.048,d:0.16}],
         gameover:[{f0:320,f1:250,t:0.10,w:"sine",v:0.065},{f0:245,f1:185,t:0.12,w:"sine",v:0.06,d:0.09},{f0:185,f1:140,t:0.16,w:"triangle",v:0.055,d:0.2}],
@@ -902,11 +1139,18 @@ async function unlockAudioContext(){
         poison:[{f0:210,f1:140,t:0.11,w:"sawtooth",v:0.075},{f0:155,f1:110,t:0.09,w:"square",v:0.038,d:0.01}],
         stairs:[{f0:500,f1:580,t:0.05,w:"square",v:0.05},{f0:650,f1:760,t:0.055,w:"triangle",v:0.045,d:0.04}]
       };
-      const tones = tonesByType[type] || [];
+      const tones = sampleUsed ? [] : (tonesByType[type] || []);
       try {
         for(const tone of tones) playToneLayer(tone);
         if(type === "attack") playNoiseBurst({t:0.022,v:0.012,hp:900,lp:3600});
+        if(type === "critical") playNoiseBurst({t:0.04,v:0.026,hp:700,lp:4400});
         if(type === "hit") playNoiseBurst({t:0.03,v:0.024,hp:120,lp:1800});
+        if(type === "bump") playNoiseBurst({t:0.026,v:0.012,hp:180,lp:900});
+        if(type === "defeat" || type === "bossDefeat") playNoiseBurst({t:0.05,v:0.022,hp:160,lp:1800});
+        if(type === "bossDefeat"){
+          playToneLayer({f0:118,f1:36,t:0.34,w:"sine",v:0.16});
+          playNoiseBurst({d:0.015,t:0.24,v:0.075,hp:45,lp:950});
+        }
         if(type === "beam") playNoiseBurst({t:0.028,v:0.013,hp:1000,lp:6000});
         if(type === "star") playNoiseBurst({d:0.03,t:0.03,v:0.012,hp:1200,lp:5500});
       } catch {
@@ -914,7 +1158,8 @@ async function unlockAudioContext(){
       }
       const tail = tones.reduce((m,t)=>Math.max(m,(t.d||0)+t.t), 0.1);
       master.gain.exponentialRampToValueAtTime(0.0001, now + tail + 0.03);
-      setTimeout(()=>{ try { master.disconnect(); } catch {} }, Math.ceil((tail + 0.1) * 1000));
+      setTimeout(()=>{ for(const node of [master,delay,feedback,wet]) try { node.disconnect(); } catch {} }, Math.ceil((tail + 0.25) * 1000));
+      return samplePlayback || Promise.resolve();
     }
 
 async function toggleSound(){
@@ -925,7 +1170,10 @@ async function toggleSound(){
 
   if(state.soundEnabled){
     await unlockAudioContext();
+    startBgm();
     playSe("item");
+  }else{
+    stopBgm();
   }
 
   render();
@@ -1072,6 +1320,10 @@ async function toggleSound(){
       state.floorHasShield=false; state.floorHasAxe=false;
       state.bossCleared = false;
       state.clearLadder = null;
+      state.bossGlowTriggered = false;
+      state.bossIntroTriggered = false;
+      state.bossRageTriggered = false;
+      state.bossRagePending = false;
       state.player.floorAtkBuff = 0; state.player.floorDefBuff = 0; state.player.diamondWard = false;
       state.inputLocked=false; state.iboCooldown=0;
       const startRoom=state.rooms[0]; state.player.x=startRoom.cx; state.player.y=startRoom.cy;
@@ -1121,9 +1373,10 @@ async function toggleSound(){
       state.enemies = state.enemies.filter((enemy)=>enemy.key!=="bossAsahiyama");
       state.enemies.push(spawnEnemy("bossAsahiyama", bossX, bossY));
 
+      stopBgm();
       const bossList = state.enemies.filter((enemy)=>enemy.key==="bossAsahiyama");
       addLog("最深部にたどり着いた……");
-      addLog("🌋あさひやまが、行く手を阻む！");
+      addLog("🗻あさひやまが、行く手を阻む！");
       addDebugLog("[DEBUG] boss floor setup");
       addDebugLog(`[DEBUG] enemy count: ${state.enemies.length}`);
       addDebugLog(`[DEBUG] boss count: ${bossList.length}`);
@@ -1277,6 +1530,7 @@ async function toggleSound(){
         score:def.score,
         dropRule:enemyDropRule(def),
         hp,
+        maxHp:hp,
         atk: def.baseAtk + Math.floor((powerTier + 3) / 2) + lateAtkBonus,
         def: def.baseDef + Math.floor((powerTier + 2) / 4),
         active:def.key!=="mimic"
@@ -1378,6 +1632,7 @@ async function toggleSound(){
       const healedHp = Math.max(0, state.player.maxHp - state.player.hp);
       state.player.hp = state.player.maxHp;
       state.player.hunger = state.player.hungerMax;
+      playSe("heal");
       if(healedHp>0) showDamagePopup(state.player.x, state.player.y, `+${healedHp}`, "heal");
       updateHungerWarning();
       addLog("『あさひやま効果』アイテムスロットが 1 増えた！（5→6）");
@@ -1447,9 +1702,12 @@ async function toggleSound(){
       if(state.player.x===x&&state.player.y===y) return "player";
       if(!visibleNow) return " ";
       if(state.ladder.x===x&&state.ladder.y===y) return "ladder";
-      const it=itemAt(x,y); if(it) return it.spriteId || it.key;
+      const it=itemAt(x,y);
       const floorObject=objectAt(x,y); if(floorObject) return floorObject.spriteId || floorObject.key;
-      const en=enemyAt(x,y); if(en) return en.spriteId || en.key;
+      const en=enemyAt(x,y);
+      if(en && it) return {enemy:en, item:it};
+      if(en) return en.spriteId || en.key;
+      if(it) return it.spriteId || it.key;
       return hasMap && state.map[y] && state.map[y][x]===TILE_FLOOR ? "floor" : " ";
     }
 
@@ -1650,7 +1908,7 @@ async function toggleSound(){
             : (visibleNow ? `cell ${tileClass} cell-visible` : `cell ${tileClass} cell-seen`);
           const opacity = !seen ? "0" : (visibleNow ? "1" : "0.7");
           const prev = mapCellStates[idx];
-          const content = spriteMarkup(ch);
+          const content = cellSpriteMarkup(ch);
           if(prev.content !== content){
             cellEl.innerHTML = content;
             prev.content = content;
@@ -1730,7 +1988,13 @@ async function toggleSound(){
     }
 
     // ===== Battle / damage =====
-    function applyDamage(target, amount, name="", shouldLog=true){ target.hp -= amount; if(shouldLog && name) addLog(`${name}に <span style="color:#ffb3b3">${amount}</span> ダメージ！`); }
+    function applyDamage(target, amount, name="", shouldLog=true){
+      target.hp -= amount;
+      if(target.key === "bossAsahiyama" && target.hp > 0 && !state.bossRageTriggered && target.hp <= target.maxHp / 2){
+        state.bossRagePending = true;
+      }
+      if(shouldLog && name) addLog(`${name}に <span style="color:#ffb3b3">${amount}</span> ダメージ！`);
+    }
     function applyPlayerDamage(amount){
       const damage = Math.max(0, Number(amount) || 0);
       if(damage<=0) return 0;
@@ -1769,7 +2033,7 @@ async function toggleSound(){
     function playerAttack(enemy){
       const hpBefore = enemy.hp;
       const { damage, isCritical } = resolveAttackDamage(playerAtkValue(), enemy.def, false, 1);
-      playSe("attack");
+      playSe(isCritical ? "critical" : "attack");
       activateMimic(enemy);
       applyDamage(enemy, damage, "", false);
       const hpAfter = enemy.hp;
@@ -1780,8 +2044,10 @@ async function toggleSound(){
       if(isDead) killEnemy(enemy);
     }
 
-    function maybeLevelUp(){
+    function maybeLevelUp(afterSound = null){
+      let leveledUp = false;
       while(state.player.exp >= expToNextLevel()){
+        leveledUp = true;
         state.player.exp -= expToNextLevel();
         state.player.level += 1;
         let atkUp = randInt(0,1);
@@ -1802,7 +2068,11 @@ async function toggleSound(){
           state.player.iboChanceDenom - iboRateUp
         );
         addLog(`レベルアップ！ ATK+${atkUp} DEF+${defUp} MAXHP+${hpUp} HP+${levelUpHeal} イボ率 1/${state.player.iboChanceDenom}`);
-        playSe("levelup");
+      }
+      // 一度の経験値獲得で複数レベル上がっても、祝福のファンファーレは一回だけ鳴らす。
+      if(leveledUp){
+        if(afterSound) afterSound.then(()=>playSe("levelup"));
+        else playSe("levelup");
       }
     }
 
@@ -1842,12 +2112,15 @@ async function toggleSound(){
       addDebugLog(`[DEBUG] killEnemy leave target=${debugEnemyLabel(enemy)} stillExists=${stillExists} enemiesAfter=${afterLen} bossAfter=${afterBoss.join(",") || "none"}`);
       const def = enemyDefFromInstance(enemy);
       const enemyKey = def?.key || enemy.key;
+      if(enemyKey === "bossAsahiyama") stopBgm();
+      const defeatPlayback = playSe(enemyKey === "bossAsahiyama" ? "bossDefeat" : "defeat");
       if(enemyKey === "chick") addLog("🐥「たくましい子…」");
       else addLog(`${spriteGlyph(enemy)}をたおした！`);
       if(state.kills[enemyKey]!==undefined) state.kills[enemyKey] += 1;
       state.player.exp += enemy.exp;
       if(enemyKey === "bossAsahiyama"){
-        maybeLevelUp();
+        const bossClearPlayback = defeatPlayback ? defeatPlayback.then(()=>playSe("bossClear")) : playSe("bossClear");
+        maybeLevelUp(bossClearPlayback);
         state.bossCleared = true;
         state.clearLadder = {x:enemy.x, y:enemy.y};
         state.ladder = {x:enemy.x, y:enemy.y};
@@ -1870,7 +2143,7 @@ async function toggleSound(){
       }else{
         dropItemFromRule(enemy.x, enemy.y, dropRule);
       }
-      maybeLevelUp();
+      maybeLevelUp(defeatPlayback);
     }
 
     function buildDeathMessage(causeInfo={cause:"generic"}){
@@ -1880,7 +2153,7 @@ async function toggleSound(){
       return "あなたは力尽きた…。 Rで再開";
     }
 
-    function endAsGameOver(causeInfo={cause:"generic"}){ state.player.hp=Math.max(0,state.player.hp); state.gameOver=true; addLog(buildDeathMessage(causeInfo)); finalizeScore("GAME OVER"); }
+    function endAsGameOver(causeInfo={cause:"generic"}){ state.player.hp=Math.max(0,state.player.hp); state.gameOver=true; stopBgm(); playSe("gameover"); addLog(buildDeathMessage(causeInfo)); finalizeScore("GAME OVER"); }
     function enemyAttack(enemy){
       const enemyKey = enemy.key;
       if(enemyKey === "rain"){
@@ -1991,7 +2264,7 @@ async function openChest(floorObject){
   const effect = def ? ITEM_EFFECTS[def.effectKey] : null;
 
   addLog("🎁宝箱を開けた！");
-  playSe("item");
+  playSe("chest");
 
   if(pickupMode === ITEM_PICKUP_MODE.INSTANT){
     if(effect) await effect(item, -1, {source:"pickup"});
@@ -2132,6 +2405,7 @@ async function openChest(floorObject){
       const def = itemDefByKey(slot.key);
       const effect = def ? ITEM_EFFECTS[def.effectKey] : null;
       if(!effect){ addLog(`${spriteGlyph(slot)}は使えない。`); return; }
+      playSe(def.category === "food" ? "eat" : (def.category === "weapon" || def.category === "armor" ? "equip" : "use"));
       const result = await effect(slot, slotIndex, {source:"inventory"});
       if(result?.consumed) state.inventory[slotIndex]=null;
       if(result?.endTurn) endTurn();
@@ -2165,6 +2439,66 @@ async function openChest(floorObject){
 
     function walkRegen(){ state.player.walkCount+=1; if(state.player.walkCount%20!==0||state.starving||state.player.hp>=state.player.maxHp) return; state.player.hp=Math.min(state.player.maxHp,state.player.hp+1); showDamagePopup(state.player.x, state.player.y, "+1", "heal"); addLog("歩いて体勢を立て直した。HP+1"); }
 
+    function activeBoss(){ return state.enemies.find((enemy)=>enemy.key === "bossAsahiyama"); }
+
+    async function triggerBossApproachEvent(){
+      const boss = activeBoss();
+      if(state.floor !== 30 || !boss || state.bossCleared) return false;
+      const distance = Math.abs(boss.x-state.player.x) + Math.abs(boss.y-state.player.y);
+      if(distance <= 3 && !state.bossGlowTriggered){
+        state.bossGlowTriggered = true;
+        addLog("あさひやまが輝いている");
+        render();
+      }
+      if(distance !== 1 || state.bossIntroTriggered) return false;
+
+      state.bossIntroTriggered = true;
+      boss.awakened = true;
+      state.inputLocked = true;
+      addLog("おまえはやりすぎた！");
+      render();
+      await sleep(750);
+      if(state.gameOver || state.gameClear) return true;
+      enemyAttack(boss);
+      render();
+      await sleep(420);
+      if(!state.gameOver && !state.gameClear){
+        startBgm("boss");
+        state.inputLocked = false;
+        render();
+      }
+      return true;
+    }
+
+    async function triggerBossRageEvent(){
+      const boss = activeBoss();
+      state.bossRagePending = false;
+      if(!boss || state.bossRageTriggered || boss.hp <= 0) return;
+      state.bossRageTriggered = true;
+      state.inputLocked = true;
+      addLog("あさひやまが激しく揺れはじめた！");
+      render();
+      await sleep(450);
+
+      // 現在位置から下へ4マス、1マスずつ動かしてカメラも滑らかに追従させる。
+      for(let step=0; step<4; step++){
+        const nextY = Math.min(HEIGHT - 2, state.player.y + 1);
+        if(nextY === state.player.y) break;
+        state.player.y = nextY;
+        render();
+        await sleep(110);
+      }
+      boss.spriteId = "bossAsahiyamaRage";
+      boss.raging = true;
+      addLog("大噴火あさひやまの怒りをうけろ！");
+      stopBgm();
+      startBgm("bossRage");
+      render();
+      await sleep(350);
+      if(!state.gameOver && !state.gameClear) state.inputLocked = false;
+      render();
+    }
+
     // ===== Player action / turn =====
     async function movePlayer(dx,dy,moveKey){
       if(state.gameOver||state.inputLocked) return;
@@ -2172,11 +2506,15 @@ async function openChest(floorObject){
       const nx=state.player.x+dx, ny=state.player.y+dy;
       if(!isWalkable(nx,ny)){
         state.blockedWallMoveKey = moveKey;
+        playSe("bump");
         return endTurn();
       }
       const foe = enemyAt(nx,ny); if(foe){ playerAttack(foe); return endTurn(); }
       state.blockedWallMoveKey = null;
+      state.player.animationFrame = state.player.animationFrame === 1 ? 0 : 1;
+      playSe("step");
       state.player.x=nx; state.player.y=ny; walkRegen();
+      if(await triggerBossApproachEvent()) return;
       await triggerFloorObject();
       await pickupItem();
       if(nx===state.ladder.x&&ny===state.ladder.y){
@@ -2554,23 +2892,46 @@ async function openChest(floorObject){
       }
     }
 
+    async function bossFireballAttack(enemy){
+      addLog("大噴火あさひやまの火山弾！");
+      playSe("beam");
+      const el = createProjectile("fire");
+      projectileLayer.appendChild(el);
+      const startX = enemy.x;
+      const startY = enemy.y;
+      const targetX = state.player.x;
+      const targetY = state.player.y;
+      try{
+        for(let frame=0; frame<=7; frame++){
+          const ratio = frame / 7;
+          setProjectilePos(el, startX + (targetX-startX)*ratio, startY + (targetY-startY)*ratio);
+          render();
+          await sleep(55);
+        }
+        const damage = Math.max(1, calcDamage(enemy.atk + 5, playerDefValue()) + 3);
+        applyPlayerDamage(damage);
+        showDamagePopup(state.player.x, state.player.y, damage, "crit");
+        addLog(`火山弾が${playerName()}に${damage}ダメージ！`);
+        if(state.player.hp <= 0) endAsGameOver({cause:"enemy", enemyChar:spriteGlyph(enemy)});
+      } finally {
+        el.remove();
+      }
+    }
+
     async function enemyTurn(){
       for(const en of state.enemies){
         const enemyKey = en.key;
         if(enemyKey === "mimic" && !en.active) continue;
         if(enemyKey === "bossAsahiyama"){
+          if(!en.awakened) continue;
           const dist = Math.abs(en.x-state.player.x)+Math.abs(en.y-state.player.y);
           if(dist===1){
             enemyAttack(en);
             if(state.gameOver) return;
             continue;
           }
-          // MVP炎攻撃: 射程内で確率発動する単純な固定火力
-          if(dist>=2 && dist<=5 && Math.random()<0.35){
-            const fireDamage = Math.max(1, calcDamage(en.atk + 3, playerDefValue()) + 2);
-            applyPlayerDamage(fireDamage);
-            addLog(`🌋あさひやまの灼熱弾！ ${playerName()}に${fireDamage}ダメージ！`);
-            if(state.player.hp<=0) endAsGameOver({cause:"enemy", enemyChar:spriteGlyph(en)});
+          if(en.raging && dist>=2 && dist<=8 && Math.random()<0.6){
+            await bossFireballAttack(en);
             if(state.gameOver) return;
             continue;
           }
@@ -2634,6 +2995,9 @@ async function openChest(floorObject){
     async function endTurn(){
       if(state.gameOver || state.gameClear) return;
       state.turns+=1;
+      state.inputLocked=true;
+      if(state.bossRagePending) await triggerBossRageEvent();
+      if(state.gameOver || state.gameClear) return render();
       state.inputLocked=true;
       await enemyTurn();
       if(state.gameOver || state.gameClear){ state.inputLocked=false; return render(); }
@@ -2783,14 +3147,29 @@ async function openChest(floorObject){
       state.nameInputError = "";
       state.isComposingName = false;
       state.blockedWallMoveKey = null;
+      state.lastMoveRepeatAt = 0;
       state.prevCameraOrigin = null;
       state.debugFloorBuffer = "";
       state.debugMode = false;
     }
 
+    function returnToTitle(){
+      stopBgm();
+      initializeRunState();
+      state.map = [];
+      state.rooms = [];
+      state.enemies = [];
+      state.items = [];
+      state.floorObjects = [];
+      state.ladder = {x:-1,y:-1};
+      addLog("スタート画面: Rで開始 / Nで名前入力");
+      render();
+    }
+
     function restartGame(){
       if(state.editingName) return;
       initializeRunState();
+      unlockAudioContext().then(()=>{ playSe("start"); startBgm(); });
       const starterItemType = grantStarterItem();
       addLog(`ぼじろーぐ開始！ 初期アイテム: ${spriteForItemKey(starterItemType)}`); setupFloor();
     }
@@ -2911,6 +3290,7 @@ async function openChest(floorObject){
       }
       const slotIndex = inventorySlotIndexFromCode(e.code);
       const isInventoryDigitCode = slotIndex !== null;
+      const isMoveKey = ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(key);
       if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","a","A","b","B","m","M","r","R","n","N"].includes(key) || isInventoryDigitCode) e.preventDefault();
       unlockAudioContext().catch(()=>{});
       if(key==="m"||key==="M") return toggleSound();
@@ -2923,6 +3303,14 @@ async function openChest(floorObject){
         return restartGame();
       }
       if(state.gameOver||state.gameClear||state.inputLocked) return;
+      // Use OS/browser key repeat, but cap its rate so long presses stay controllable.
+      if(isMoveKey && e.repeat){
+        const now = performance.now();
+        if(now - state.lastMoveRepeatAt < MOVE_REPEAT_INTERVAL_MS) return;
+        state.lastMoveRepeatAt = now;
+      }else if(isMoveKey){
+        state.lastMoveRepeatAt = performance.now();
+      }
       clearDamagePopups();
       if(key==="ArrowUp"){
         if(state.blockedWallMoveKey===key) return;
@@ -2974,8 +3362,16 @@ async function openChest(floorObject){
     });
 
     function bootGame(){
+      state.soundEnabled = true;
+      saveProfile();
+      preloadSoundSamples();
       addLog("スタート画面: Rで開始 / Nで名前入力");
       render();
+      window.setInterval(()=>{
+        if(state.gameOver || state.gameClear || state.inputLocked) return;
+        state.player.animationFrame = state.player.animationFrame === 1 ? 0 : 1;
+        renderMainMap();
+      }, 250);
     }
   </script>
   <script src="ending.js"></script>

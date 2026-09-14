@@ -79,11 +79,13 @@ async function startEndingReturnSequence(){
   render();
   await sleep(1000);
   if(!state.endingReturnStarted) return;
-  state.endingReturnStarVisible = state.bestUpdatedOnClear;
+  // 星は今回のハイスコア更新ではなく、クリア済みの記録に連動させる。
+  // これにより2回目以降のクリアでも表示が消えない。
+  state.endingReturnStarVisible = state.bestScoreStarred;
   render();
   await sleep(2000);
   if(!state.endingReturnStarted) return;
-  restartGame();
+  returnToTitle();
 }
 
 async function endAsGameClear(){
@@ -91,8 +93,10 @@ async function endAsGameClear(){
   state.endingStarted = true;
   state.gameClear = true;
   state.inputLocked = true;
+  stopBgm();
   addLog("ぼじろーぐ クリア！");
   playSe("clear");
+  startBgm("ending");
   finalizeScore("GAME CLEAR");
   addLog("Rで再スタート");
   state.endingVisible = true;
