@@ -14,7 +14,29 @@ const PLAYER_SPRITE_ASSETS = {
 };
 
 // The game supplies player animation state; this file does not change game state.
-function createBojiSpriteRenderer({ glyphs, getPlayer, escapeHtml }) {
+function createBojiSpriteRenderer({ glyphs, getPlayer, escapeHtml, atlas = null, onAtlasReady }) {
+  const terrain = Object.create(null);
+  let ladder = "";
+  if (atlas?.image && atlas.cells) {
+    const { image, width, height, cells } = atlas;
+    const sheet = new Image();
+    sheet.onload = () => {
+      if (sheet.naturalWidth !== width || sheet.naturalHeight !== height) return;
+      const tile = (id, classes, label) => {
+        const cell = cells[id];
+        if (!cell) return "";
+        const { x, y, width: w, height: h } = cell;
+        if (![x, y, w, h].every(Number.isSafeInteger) || x < 0 || y < 0 || w < 1 || h < 1 || x + w > width || y + h > height) return "";
+        const access = label ? `role="img" aria-label="${escapeHtml(label)}"` : 'aria-hidden="true"';
+        return `<svg class="${classes}" ${access} viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="${label ? "xMidYMid meet" : "none"}" overflow="hidden"><image href="${escapeHtml(image)}" width="${width}" height="${height}"/></svg>`;
+      };
+      terrain.floor = tile("floor", "terrain-atlas", "");
+      terrain.wall = tile("wall", "terrain-atlas", "");
+      ladder = tile("ladder", "sprite-img", glyphs.ladder);
+      onAtlasReady?.();
+    };
+    sheet.src = image;
+  }
   function spriteIdFor(subject){
     if(typeof subject === "string") return subject;
     return subject?.spriteId || subject?.key || "";
@@ -35,6 +57,7 @@ function createBojiSpriteRenderer({ glyphs, getPlayer, escapeHtml }) {
   }
   function spriteMarkup(subject, className = "sprite-img"){
     if(spriteIdFor(subject) === "player") return playerSpriteMarkup(className);
+    if(spriteIdFor(subject) === "ladder" && ladder) return ladder.replace('class="sprite-img"', `class="${className}"`);
     const src = spriteAsset(subject);
     const alt = spriteGlyph(subject);
     if(!src) return escapeHtml(alt);
@@ -53,5 +76,5 @@ function createBojiSpriteRenderer({ glyphs, getPlayer, escapeHtml }) {
     if(spriteId) setSpriteContent(el, spriteId);
     return el;
   }
-  return { spriteGlyph, spriteMarkup, cellSpriteMarkup, createProjectile };
+  return { spriteGlyph, spriteMarkup, cellSpriteMarkup, createProjectile, terrainMarkup: id => terrain[id] || "" };
 }

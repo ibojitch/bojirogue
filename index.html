@@ -150,6 +150,8 @@
       pointer-events:none;
       user-select:none;
     }
+    .terrain-atlas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+    .cell.has-atlas-terrain::before { display:none; }
     .cell-stack { position:relative; width:100%; height:100%; display:block; }
     .cell-stack .sprite-img { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
     .cell-stack-item { width:62%; height:62%; transform:translate(-72%,-28%) !important; opacity:.9; filter:drop-shadow(0 1px 1px rgba(0,0,0,.65)); }
@@ -423,6 +425,7 @@
     <div id="ending-content"></div>
   </div>
 
+  <script src="atlas-data.js"></script>
   <script src="sprites.js"></script>
   <script>
     "use strict";
@@ -770,10 +773,12 @@
         "'":"&#39;"
       }[ch]));
     }
-    const { spriteGlyph, spriteMarkup, cellSpriteMarkup, createProjectile } = createBojiSpriteRenderer({
+    const { spriteGlyph, spriteMarkup, cellSpriteMarkup, createProjectile, terrainMarkup } = createBojiSpriteRenderer({
       glyphs: SPRITES,
       getPlayer: () => state.player,
-      escapeHtml
+      escapeHtml,
+      atlas: typeof BOJI_TERRAIN_ATLAS === "undefined" ? null : BOJI_TERRAIN_ATLAS,
+      onAtlasReady: () => renderMainMap()
     });
     const expToNextLevel = (level = state.player.level) => level * 3;
     const calcDamage = (atk,def) => Math.max(1, atk - Math.floor(def * 0.6) + randInt(-1,1));
@@ -1863,15 +1868,17 @@ async function toggleSound(){
             ? `cell ${tileClass} cell-hidden`
             : (visibleNow ? `cell ${tileClass} cell-visible` : `cell ${tileClass} cell-seen`);
           const opacity = !seen ? "0" : (visibleNow ? "1" : "0.7");
+          const terrain = seen ? terrainMarkup(tile===TILE_WALL ? "wall" : "floor") : "";
+          const renderedClass = terrain ? `${className} has-atlas-terrain` : className;
           const prev = mapCellStates[idx];
-          const content = cellSpriteMarkup(ch);
+          const content = terrain + (terrain && ch === "floor" ? "" : cellSpriteMarkup(ch));
           if(prev.content !== content){
             cellEl.innerHTML = content;
             prev.content = content;
           }
-          if(prev.className !== className){
-            cellEl.className = className;
-            prev.className = className;
+          if(prev.className !== renderedClass){
+            cellEl.className = renderedClass;
+            prev.className = renderedClass;
           }
           if(prev.opacity !== opacity){
             cellEl.style.opacity = opacity;
