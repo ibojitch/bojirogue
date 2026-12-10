@@ -42,7 +42,7 @@
 - PNGアセットは `assets/noto-emoji/png/128/` にあります。
 - 効果音は `assets/audio/kenney-rpg/` の Kenney RPG Sounds（CC0）を使用しています。ライセンスは同フォルダの `LICENSE.txt` を参照してください。
 - 撃破音とレベルアップ音は `assets/audio/cc0/` のCC0素材を使用しています。出典・ライセンスは同フォルダの `LICENSES.md` を参照してください。
-- `SPRITE_ASSETS` が `spriteId` とPNGファイルを対応付けます。
+- `sprites.js` の `SPRITE_ASSETS` が `spriteId` とPNGファイルを対応付けます。
 - 盤面セル、アイテム欄、投射物は共通のスプライト描画処理を使います。
 - 主人公は `assets/player/` の前後・右向き各2コマを使い、左向きは右向き画像を反転して描画します。停止中は4Hzで足踏みします。
 - 弓矢と雷は画像アセットに依存しないCSS演出です。
@@ -59,7 +59,8 @@
 | 場所 | 役割 |
 | --- | --- |
 | `index.html` のゲーム状態・ターン処理 | マップ、移動、戦闘、敵AI、アイテム、スコア |
-| `index.html` の描画処理 | DOM、PNGスプライト、ミニマップ、ログ、ステータス |
+| `index.html` の描画処理 | DOM、ミニマップ、ログ、ステータス |
+| `sprites.js` | スプライトの画像対応表、盤面・アイテム欄・投射物の描画部品 |
 | `assets/noto-emoji/png/128/` | 現在利用するPNGスプライト |
 | `ending.js` | エンディング表示 |
 | `DESIGN.md` | ルールと開発上のガイドライン |
